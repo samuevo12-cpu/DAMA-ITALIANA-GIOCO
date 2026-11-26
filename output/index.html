@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>DAMA ITALIANA – Web Game Ufficiale FID</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>">
+</head>
+<body>
+
+  <!-- ============================================== -->
+  <!-- 1. HOMEPAGE / SCHERMATA PRINCIPALE (REQUISITO 3) -->
+  <!-- ============================================== -->
+  <section id="screen-home" class="screen-view active">
+    <div class="home-hero">
+      <div class="home-logo-badge">
+        <span class="hero-crown">👑</span>
+        <span class="hero-fid-tag">Regolamento Ufficiale FID</span>
+      </div>
+      <h1 class="home-title">DAMA ITALIANA</h1>
+      <p class="home-subtitle">Il gioco di strategia per eccellenza, elegante, moderno e fedele alle regole italiane.</p>
+
+      <!-- Rappresentazione grafica interattiva della damiera nella hero -->
+      <div class="home-board-preview" aria-hidden="true">
+        <div class="preview-mini-board">
+          <div class="pmb-row">
+            <div class="pmb-cell dark"><div class="pmb-piece black"></div></div><div class="pmb-cell light"></div>
+            <div class="pmb-cell dark"><div class="pmb-piece black"></div></div><div class="pmb-cell light"></div>
+          </div>
+          <div class="pmb-row">
+            <div class="pmb-cell light"></div><div class="pmb-cell dark"><div class="pmb-piece black king">👑</div></div>
+            <div class="pmb-cell light"></div><div class="pmb-cell dark"></div>
+          </div>
+          <div class="pmb-row">
+            <div class="pmb-cell dark"></div><div class="pmb-cell light"></div>
+            <div class="pmb-cell dark"><div class="pmb-piece white king">👑</div></div><div class="pmb-cell light"></div>
+          </div>
+          <div class="pmb-row">
+            <div class="pmb-cell light"></div><div class="pmb-cell dark"><div class="pmb-piece white"></div></div>
+            <div class="pmb-cell light"></div><div class="pmb-cell dark"><div class="pmb-piece white"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Pulsanti Principali richiesti al punto 3 -->
+      <div class="home-menu-buttons">
+        <button id="btn-home-play-ai" class="btn btn-primary btn-large">
+          <span class="btn-icon-symbol">🤖</span>
+          <div class="btn-text-block">
+            <span class="btn-main-label">Gioca contro il computer</span>
+            <span class="btn-sub-label">Sfida l'Intelligenza Artificiale (3 livelli)</span>
+          </div>
+        </button>
+
+        <button id="btn-home-play-pvp" class="btn btn-secondary btn-large">
+          <span class="btn-icon-symbol">👥</span>
+          <div class="btn-text-block">
+            <span class="btn-main-label">Gioca in due (Locale)</span>
+            <span class="btn-sub-label">Due giocatori sullo stesso dispositivo</span>
+          </div>
+        </button>
+
+        <button id="btn-home-play-online" class="btn btn-primary-soft btn-large">
+          <span class="btn-icon-symbol">🌐</span>
+          <div class="btn-text-block">
+            <span class="btn-main-label">Gioca Online</span>
+            <span class="btn-sub-label">Sfida un amico a distanza tramite codice stanza</span>
+          </div>
+        </button>
+
+        <div class="home-sub-menu">
+          <button id="btn-home-qr" class="btn btn-glass desktop-only" style="grid-column: span 2; border-color: rgba(56, 189, 248, 0.4);">
+            <span>📱 QR code</span>
+          </button>
+          <button id="btn-home-rules" class="btn btn-glass">
+            <span>📖 Regole del gioco</span>
+          </button>
+          <button id="btn-home-settings" class="btn btn-glass">
+            <span>⚙️ Impostazioni</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================== -->
+  <!-- 2. SCHERMATA DI GIOCO (REQUISITI 1, 2, 6, 7)    -->
+  <!-- ============================================== -->
+  <section id="screen-game" class="screen-view">
+    <!-- Header di Gioco compatto -->
+    <header class="game-header">
+      <div class="game-header-left">
+        <button id="btn-game-to-home" class="btn-icon" title="Torna alla Homepage">🏠</button>
+        <div class="game-title-info">
+          <h2>Dama Italiana</h2>
+          <span id="game-mode-badge" class="badge-fid">VS COMPUTER</span>
+        </div>
+      </div>
+
+      <div class="game-header-actions">
+        <button id="btn-theme" class="btn-icon" title="Cambia tema chiaro/scuro">☀️</button>
+        <button id="btn-sound" class="btn-icon" title="Attiva/disattiva audio">🔊</button>
+        <button id="btn-game-rules" class="btn-icon" title="Consulta regole veloci">📖</button>
+        <button id="btn-game-settings" class="btn-icon" title="Impostazioni di gioco">⚙️</button>
+        <button id="btn-pause" class="btn-icon" title="Metti in pausa">⏸️</button>
+      </div>
+    </header>
+
+    <!-- Container Layout Gioco -->
+    <main class="app-container">
+      <!-- Pannello Sinistro: Giocatori, Turno, Timer -->
+      <aside class="side-panel side-left">
+        <div class="card player-status-card">
+          <div class="card-title">
+            <span>Giocatori & Turno</span>
+            <span id="turn-badge" class="turn-badge white">Turno: Bianco</span>
+          </div>
+
+          <!-- Giocatore 2 (Nero / Rosso a seconda preferenza) -->
+          <div id="player-black-card" class="player-card">
+            <div class="player-info">
+              <div id="player-2-avatar" class="player-avatar black">2</div>
+              <div>
+                <div class="player-name" id="name-black">Nero (Computer)</div>
+                <div class="player-type" id="type-black">Difficoltà: Media</div>
+              </div>
+            </div>
+            <div class="piece-counter">
+              <div class="piece-count-main" id="count-black">12</div>
+              <div class="piece-count-sub" id="kings-black">0 dame</div>
+            </div>
+          </div>
+
+          <!-- Giocatore 1 (Bianco) -->
+          <div id="player-white-card" class="player-card active-turn">
+            <div class="player-info">
+              <div id="player-1-avatar" class="player-avatar white">1</div>
+              <div>
+                <div class="player-name" id="name-white">Bianco</div>
+                <div class="player-type" id="type-white">Umano</div>
+              </div>
+            </div>
+            <div class="piece-counter">
+              <div class="piece-count-main" id="count-white">12</div>
+              <div class="piece-count-sub" id="kings-white">0 dame</div>
+            </div>
+          </div>
+
+          <!-- Barra Stato & Timer -->
+          <div class="match-status-bar">
+            <div class="timer-box">
+              <span>⏱️</span>
+              <span id="match-timer">00:00</span>
+            </div>
+            <div id="turn-indicator" class="turn-pill">Tocca al Bianco</div>
+          </div>
+        </div>
+
+        <!-- Suggerimenti e pillole regole rapide -->
+        <div class="card quick-rules-card desktop-only">
+          <div class="card-title">Regole Chiave Italiane</div>
+          <ul class="quick-rules-list">
+            <li><strong>Presa obbligatoria:</strong> priorità al maggior numero di pezzi.</li>
+            <li>La pedina mangia <strong>solo in avanti</strong>.</li>
+            <li>La pedina <strong>NON mangia la dama</strong>.</li>
+            <li>A parità di pezzi, si mangia con la <strong>Dama</strong>.</li>
+            <li>La casella in basso a destra ("cantone") è <strong>scura</strong>.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Sezione Centrale: Damiera 8x8 Ufficiale FID -->
+      <section class="board-wrapper">
+        <!-- Coordinate Damiera (opzionali ma utilissime per chiarezza) -->
+        <div class="board-outer-frame">
+          <div class="board-container" id="board" role="grid" aria-label="Damiera da gioco 8x8">
+            <!-- 64 caselle generate dinamicamente in app.js -->
+          </div>
+        </div>
+
+        <!-- Barra Controlli Partita (Punto 7) -->
+        <div class="controls-bar">
+          <button id="btn-undo" class="btn btn-secondary" title="Annulla ultima mossa">
+            ↩️ Annulla
+          </button>
+          <button id="btn-restart" class="btn btn-secondary" title="Riavvia la partita corrente">
+            🔄 Riavvia
+          </button>
+          <button id="btn-abandon" class="btn btn-danger-soft" title="Abbandona la partita">
+            🏳️ Abbandona
+          </button>
+          <button id="btn-new-game" class="btn btn-primary" title="Inizia una nuova partita">
+            ➕ Nuova Partita
+          </button>
+        </div>
+      </section>
+
+      <!-- Pannello Destro: Storico Mosse e Analisi IA -->
+      <aside class="side-panel side-right">
+        <div class="card moves-history-card">
+          <div class="card-title">
+            <span>Cronologia Mosse</span>
+            <span id="moves-count-badge" class="badge-fid">0 mosse</span>
+          </div>
+          <div class="moves-list" id="moves-history" role="log" aria-live="polite">
+            <div class="empty-moves-text">Nessuna mossa registrata</div>
+          </div>
+        </div>
+
+        <div class="card ai-status-card">
+          <div class="card-title">Stato Motore di Gioco</div>
+          <div id="ai-status" class="ai-status-text">
+            In attesa della prima mossa del Bianco...
+          </div>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ============================================== -->
+  <!-- 3. SCHERMATA REGOLE E TUTORIAL (REQUISITO 8)   -->
+  <!-- ============================================== -->
+  <section id="screen-rules" class="screen-view">
+    <div class="rules-container">
+      <div class="rules-header">
+        <button id="btn-rules-back" class="btn btn-secondary">← Torna Indietro</button>
+        <h2>Regole Ufficiali della Dama Italiana (FID)</h2>
+        <span class="badge-fid">Guida Completa & Illustrata</span>
+      </div>
+
+      <div class="rules-content">
+        <!-- Scheda 1: Damiera e Preparazione -->
+        <div class="rule-card">
+          <div class="rule-icon">🏁</div>
+          <h3>1. La Damiera e lo Schieramento</h3>
+          <p>La Dama Italiana si gioca su una damiera di <strong>64 caselle (8x8)</strong>, 32 chiare e 32 scure. Si gioca <strong>esclusivamente sulle 32 caselle scure</strong>.</p>
+          <div class="rule-highlight-box">
+            <strong>Orientamento fondamentale (il "Cantone"):</strong> la damiera va posizionata in modo che ciascun giocatore abbia alla propria destra la <em>casella d'angolo scura</em> (casella 7,7 o cantone).
+          </div>
+          <p>Ogni giocatore dispone all'inizio di <strong>12 pedine</strong> disposte sulle prime tre righe di caselle scure del proprio lato. Il <strong>Bianco</strong> muove sempre per primo.</p>
+        </div>
+
+        <!-- Scheda 2: Movimento delle Pedine -->
+        <div class="rule-card">
+          <div class="rule-icon">⚪</div>
+          <h3>2. Come si Muovono le Pedine</h3>
+          <p>Le pedine si muovono solo diagonalmente <strong>in avanti di una casella</strong> alla volta, verso le caselle scure libere.</p>
+          <div class="rule-alert-box alert-warning">
+            ⚠️ <strong>Attenzione:</strong> Nella Dama Italiana, le pedine <em>non possono mai muoversi all'indietro</em>.
+          </div>
+        </div>
+
+        <!-- Scheda 3: Come Funzionano le Catture -->
+        <div class="rule-card">
+          <div class="rule-icon">⚔️</div>
+          <h3>3. Come Funzionano le Catture</h3>
+          <p>La cattura avviene saltando una pedina avversaria posta in una casella adiacente in diagonale e atterrando sulla casella immediatamente successiva (che deve essere libera). Il pezzo saltato viene rimosso dalla damiera.</p>
+          <ul class="rule-bullet-list">
+            <li>Le pedine catturano <strong>solo in avanti</strong> (mai all'indietro).</li>
+            <li><strong>LA PEDINA NON PUÒ MAI MANGIARE LA DAMA!</strong> Questa è la regola più celebre della dama italiana. Una pedina può catturare solo pedine avversarie.</li>
+            <li>Le catture possono essere multiple (cattura a catena) nello stesso turno.</li>
+          </ul>
+        </div>
+
+        <!-- Scheda 4: La Presa Obbligatoria e Criteri di Scelta -->
+        <div class="rule-card">
+          <div class="rule-icon">⚖️</div>
+          <h3>4. La Presa Obbligatoria (I 4 Criteri FID)</h3>
+          <p>In presenza di una presa legale, <strong>la presa è obbligatoria</strong>. Non è possibile effettuare una mossa semplice se esiste una cattura.</p>
+          <p>Se un giocatore ha più possibilità di presa, deve obbligatoriamente rispettare i seguenti <strong>4 criteri gerarchici</strong> (regola del soffio abolita):</p>
+          <ol class="rule-numbered-list">
+            <li><strong>Quantità:</strong> Obbligo di scegliere la linea che cattura il <em>maggior numero di pezzi</em>.</li>
+            <li><strong>Qualità del pezzo catturante:</strong> A parità di numero di pezzi, obbligo di prendere con la <strong>Dama</strong> rispetto alla pedina.</li>
+            <li><strong>Qualità dei pezzi catturati:</strong> A parità di pezzi catturati da una Dama, obbligo di catturare il <em>maggior numero di Dame</em>.</li>
+            <li><strong>Ordine di cattura:</strong> A parità di dame catturate, obbligo di catturare per <em>prima la Dama</em> rispetto alla pedina.</li>
+          </ol>
+        </div>
+
+        <!-- Scheda 5: La Dama e la Promozione -->
+        <div class="rule-card">
+          <div class="rule-icon">👑</div>
+          <h3>5. La Dama e la Promozione</h3>
+          <p>Quando una pedina raggiunge l'ultima traversa avversaria (riga 0 per il Bianco, riga 7 per il Nero), viene incoronata e diventa <strong>DAMA</strong>.</p>
+          <ul class="rule-bullet-list">
+            <li><strong>Movimento della Dama:</strong> Si muove di <strong>un solo passo</strong> in diagonale, sia in avanti che all'indietro. <em>(Non ha il raggio lungo della dama internazionale!)</em>.</li>
+            <li><strong>Cattura della Dama:</strong> Può catturare sia pedine sia dame avversarie, sia in avanti che all'indietro.</li>
+            <li><strong>Arresto della presa:</strong> Se una pedina raggiunge l'ultima riga tramite una cattura, diventa dama e il turno <em>termina immediatamente</em>. Non può continuare la presa come dama nello stesso turno.</li>
+          </ul>
+        </div>
+
+        <!-- Scheda 6: Come si Vince e Pareggio -->
+        <div class="rule-card">
+          <div class="rule-icon">🏆</div>
+          <h3>6. Fine Partita: Vittoria e Pareggio</h3>
+          <ul class="rule-bullet-list">
+            <li><strong>Vittoria:</strong> Un giocatore vince quando l'avversario ha perso tutti i pezzi oppure quando l'avversario <em>non ha più alcuna mossa legale eseguibile</em> (blocco totale).</li>
+            <li><strong>Pareggio (Patta):</strong> La partita termina in parità per accordo dei giocatori, o se si raggiunge il limite regolamentare di mosse consecutive senza catture (ad es. finale di sole dame).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================== -->
+  <!-- 4. MODALE / SEZIONE IMPOSTAZIONI (REQUISITO 9) -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ Impostazioni di Gioco</h2>
+        <p class="modal-subtitle">Personalizza l'esperienza grafica, i suoni e l'Intelligenza Artificiale</p>
+      </div>
+
+      <div class="modal-options-grid">
+        <!-- Effetti sonori -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Effetti Sonori</span>
+            <span class="setting-desc">Suoni per spostamenti, prese, promozioni e vittoria</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-sound" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <!-- Difficoltà IA -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Livello Difficoltà Computer</span>
+            <span class="setting-desc">Regola l'aggressività e la profondità Minimax dell'IA</span>
+          </div>
+          <select id="setting-difficulty" class="form-select">
+            <option value="easy">Facile (Principiante / Mosse rilassate)</option>
+            <option value="medium" selected>Medio (Tattico / Difesa & Catture)</option>
+            <option value="hard">Difficile (Campione FID / Minimax Alpha-Beta)</option>
+          </select>
+        </div>
+
+        <!-- Colore Pedine Giocatore 2 -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Colore Avversario / Giocatore 2</span>
+            <span class="setting-desc">Scegli tra il classico Nero antracite o Rosso rubino</span>
+          </div>
+          <select id="setting-piece-theme" class="form-select">
+            <option value="black" selected>Bianco vs Nero (Classico)</option>
+            <option value="red">Bianco vs Rosso (Tradizionale)</option>
+          </select>
+        </div>
+
+        <!-- Animazioni fluide -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Animazioni Fluide</span>
+            <span class="setting-desc">Effetti visivi durante mosse, prese e promozioni</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-animations" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+
+        <!-- Evidenziazione mosse disponibili -->
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Evidenzia Mosse e Prese</span>
+            <span class="setting-desc">Mostra caselle di destinazione e pezzi con obbligo di presa</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-show-moves" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button id="btn-save-settings" class="btn btn-primary">Salva Impostazioni</button>
+        <button id="btn-close-settings" class="btn btn-secondary">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 5. MODALE FINE PARTITA (REQUISITO 7)           -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="modal-gameover">
+    <div class="modal-card">
+      <div id="gameover-icon" class="gameover-badge-icon">🏆</div>
+      <h2 class="modal-title" id="gameover-title">Vittoria del Bianco!</h2>
+      <p class="modal-subtitle" id="gameover-message">Tutti i pezzi avversari sono stati catturati.</p>
+
+      <div class="gameover-stats-box" id="gameover-stats">
+        <!-- Dettagli statistici partita -->
+      </div>
+
+      <div class="modal-buttons">
+        <button id="btn-gameover-review" class="btn btn-secondary">👀 Esamina Damiera</button>
+        <button id="btn-gameover-rematch" class="btn btn-primary">🔄 Rigioca</button>
+        <button id="btn-gameover-home" class="btn btn-glass">🏠 Torna al Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 6. MODALE PAUSA                                -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="modal-pause">
+    <div class="modal-card">
+      <div class="gameover-badge-icon">⏸️</div>
+      <h2 class="modal-title">Partita in Pausa</h2>
+      <p class="modal-subtitle">Prenditi un momento di riflessione strategica.</p>
+      <div class="modal-buttons">
+        <button id="btn-resume" class="btn btn-primary">Riprendi Gioco</button>
+        <button id="btn-pause-to-home" class="btn btn-secondary">Esci al Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 7. MODALE MULTIPLAYER ONLINE                   -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="modal-online">
+    <div class="modal-card">
+      <div class="gameover-badge-icon">🌐</div>
+      <h2 class="modal-title">Dama Online Multigiocatore</h2>
+      <p class="modal-subtitle">Gioca a distanza con un amico in tempo reale senza registrarti!</p>
+
+      <!-- Vista 1: Selezione Crea o Partecipa -->
+      <div id="online-view-choice" class="online-section">
+        <button id="btn-online-create-room" class="btn btn-primary btn-large" style="width: 100%; margin-bottom: 12px;">
+          <span>👑 Crea una Stanza (Gioca col Bianco)</span>
+        </button>
+
+        <div style="text-align: center; margin: 10px 0; color: var(--text-muted); font-size: 13px;">— OPPURE —</div>
+
+        <div class="online-join-box">
+          <label style="font-size: 12px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;">
+            Inserisci il Codice Stanza dell'amico:
+          </label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="input-online-room-code" placeholder="Es. ABC123" maxlength="10" style="text-transform: uppercase; flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-weight: bold; letter-spacing: 1px;">
+            <button id="btn-online-join-room" class="btn btn-secondary">Unisciti</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista 2: In attesa dell'avversario (per chi crea la stanza) -->
+      <div id="online-view-waiting" class="online-section" style="display: none; text-align: center;">
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">
+          Condividi questo codice stanza con il tuo amico:
+        </p>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px;">
+          <div id="display-online-room-code" style="font-size: 26px; font-weight: 900; letter-spacing: 3px; color: var(--accent-gold); background: rgba(0,0,0,0.3); padding: 8px 20px; border-radius: 8px; border: 1px dashed var(--accent-gold);">
+            ------
+          </div>
+          <button id="btn-copy-room-code" class="btn btn-secondary" title="Copia codice">📋 Copia</button>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--text-muted);">
+          <span class="spinner" style="display: inline-block; animation: spin 1s infinite linear;">⏳</span>
+          <span>In attesa che l'avversario si connetta...</span>
+        </div>
+      </div>
+
+      <!-- Vista 3: Connessione in corso -->
+      <div id="online-view-connecting" class="online-section" style="display: none; text-align: center; padding: 20px 0;">
+        <div style="font-size: 28px; margin-bottom: 10px;">⚡</div>
+        <p style="font-size: 14px; font-weight: 600;">Connessione all'avversario in corso...</p>
+      </div>
+
+      <div class="modal-buttons" style="margin-top: 20px;">
+        <button id="btn-close-online-modal" class="btn btn-glass">Annulla / Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 8. MODALE QR CODE MOBILE                       -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="modal-qr">
+    <div class="modal-card" style="text-align: center;">
+      <div class="gameover-badge-icon">📱</div>
+      <h2 class="modal-title">Apri su Smartphone</h2>
+      <p class="modal-subtitle">Inquadra questo codice con la fotocamera del tuo telefono per giocare!</p>
+
+      <div style="margin: 16px auto; display: inline-block; background: #ffffff; padding: 14px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+        <img id="qr-code-img" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fqr.codes%2FaXUI4n" alt="QR Code per aprire la Dama su Smartphone" style="display: block; width: 220px; height: 220px;">
+      </div>
+
+      <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 13px;">
+        <div style="color: var(--text-secondary); margin-bottom: 4px;">Indirizzo diretto:</div>
+        <a id="qr-direct-link" href="https://qr.codes/aXUI4n" target="_blank" style="color: var(--accent-gold); font-weight: bold; text-decoration: none;">https://qr.codes/aXUI4n</a>
+      </div>
+
+      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 16px;">
+        💡 Avvia <code>AVVIA_SERVER_MOBILE.bat</code> per generare un link pubblico HTTPS accessibile anche da rete mobile (4G/5G).
+      </p>
+
+      <div class="modal-buttons" style="justify-content: center;">
+        <button id="btn-close-qr-modal" class="btn btn-primary">Ho capito / Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenitore Notifiche Toast -->
+  <div class="toast-container" id="toast-container" aria-live="assertive"></div>
+
+  <!-- Script Applicazione (compatibile con apertura diretta file://) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="ai.js"></script>
+  <script defer src="network.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
