@@ -1,0 +1,1381 @@
+/* ==========================================================================
+   DAMA ITALIANA - MASTER EDITION (FID)
+   Design Elegante, Moderno, Minimalista & Responsive
+   Supporto: Smartphone, Tablet, Desktop (Touch-Friendly)
+   ========================================================================== */
+
+:root {
+  /* Palette Tematica Primaria Elegante: Antracite Caldo / Ardesia / Oro */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-card: rgba(30, 41, 59, 0.75);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  --accent-gold: #f59e0b;
+  --accent-gold-hover: #d97706;
+  --accent-gold-glow: rgba(245, 158, 11, 0.35);
+  --accent-blue: #38bdf8;
+  --accent-red: #ef4444;
+  --accent-green: #10b981;
+  
+  /* Damiera Ufficiale 8x8 (Toni caldi raffinati legno chiaro e ardesia scura) */
+  --board-light: #f5eedb;
+  --board-dark: #374151;
+  --board-frame: #1f2937;
+  --board-border-outer: #111827;
+
+  /* Evidenziazioni Mosse */
+  --highlight-move: rgba(56, 189, 248, 0.65);
+  --highlight-selected: rgba(245, 158, 11, 0.7);
+  --highlight-capture: rgba(239, 68, 68, 0.6);
+  --highlight-last: rgba(56, 189, 248, 0.45);
+  
+  /* Pezzi: Bianco perlaceo 3D e Nero Ardesia 3D */
+  --white-piece-grad: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 45%, #94a3b8 100%);
+  --white-piece-border: #cbd5e1;
+  --black-piece-grad: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 50%, #090d16 100%);
+  --black-piece-border: #0f172a;
+
+  /* Variante Rosso Rubino 3D (selezionabile da impostazioni) */
+  --red-piece-grad: radial-gradient(circle at 35% 30%, #f87171 0%, #dc2626 50%, #7f1d1d 100%);
+  --red-piece-border: #991b1b;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.15), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 20px -3px rgb(0 0 0 / 0.35), 0 4px 6px -4px rgb(0 0 0 / 0.2);
+  --shadow-board: 0 25px 35px -5px rgb(0 0 0 / 0.6), 0 10px 15px -6px rgb(0 0 0 / 0.4);
+}
+
+/* Tema Chiaro Elegante (Crema e Noce) */
+[data-theme="light"] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  
+  --board-light: #fffdf7;
+  --board-dark: #4b5563;
+  --board-frame: #374151;
+  --board-border-outer: #1f2937;
+}
+
+/* Reset e Base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ==========================================================================
+   Gestione Viste / Schermate (SPA Switcher)
+   ========================================================================== */
+.screen-view {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+.screen-view.active {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+}
+
+/* La schermata regole può scorrere internamente */
+#screen-rules {
+  overflow-y: auto;
+}
+
+/* ==========================================================================
+   1. HOMEPAGE / SCHERMATA PRINCIPALE (REQUISITO 3)
+   ========================================================================== */
+#screen-home {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 60%), var(--bg-primary);
+}
+
+.home-hero {
+  max-width: 600px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-logo-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.hero-crown {
+  font-size: 52px;
+  filter: drop-shadow(0 4px 12px var(--accent-gold-glow));
+  animation: floatCrown 3s ease-in-out infinite;
+}
+
+.hero-fid-tag {
+  display: inline-block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-gold);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.home-title {
+  font-size: clamp(32px, 6vw, 48px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme="light"] .home-title {
+  background: linear-gradient(135deg, #0f172a 30%, #334155 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.home-subtitle {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 24px;
+  max-width: 480px;
+}
+
+/* Rappresentazione grafica interattiva della damiera in home */
+.home-board-preview {
+  margin-bottom: 28px;
+  perspective: 600px;
+}
+
+.preview-mini-board {
+  width: 140px;
+  height: 140px;
+  border: 4px solid var(--board-frame);
+  border-radius: 8px;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  box-shadow: var(--shadow-board);
+  transform: rotateX(15deg);
+  transition: transform 0.4s ease;
+}
+
+.preview-mini-board:hover {
+  transform: rotateX(0deg) scale(1.05);
+}
+
+.pmb-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pmb-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pmb-cell.light { background-color: var(--board-light); }
+.pmb-cell.dark { background-color: var(--board-dark); }
+
+.pmb-piece {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.pmb-piece.white {
+  background: var(--white-piece-grad);
+  border: 1px solid var(--white-piece-border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.pmb-piece.black {
+  background: var(--black-piece-grad);
+  border: 1px solid var(--black-piece-border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Menu Pulsanti in Homepage */
+.home-menu-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-large {
+  padding: 16px 20px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  font-size: 16px;
+  width: 100%;
+}
+
+.btn-icon-symbol {
+  font-size: 28px;
+}
+
+.btn-text-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-main-label {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.btn-sub-label {
+  font-size: 12px;
+  opacity: 0.85;
+  font-weight: 400;
+}
+
+.home-sub-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   2. SCHERMATA DI GIOCO (HEADER & LAYOUT RESPONSIVE)
+   ========================================================================== */
+/* Header di gioco: compatto per lasciare spazio alla damiera */
+.game-header {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  flex-shrink: 0;         /* non si comprime mai */
+}
+
+.game-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-title-info h2 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.game-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-fid {
+  display: inline-block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--accent-gold);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+/* Layout Gioco Principale a 3 Colonne Desktop — altezza fissa al viewport */
+.app-container {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: grid;
+  grid-template-columns: 265px 1fr 285px;
+  gap: 14px;
+  align-items: start;
+  /* Occupa tutto lo spazio verticale rimasto dopo l'header */
+  flex: 1;
+  min-height: 0;           /* fondamentale per far funzionare flex shrink */
+  overflow: hidden;
+}
+
+/* Pannelli laterali: si espandono ma non traboccano */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* scrollbar sottile solo se il contenuto è troppo alto */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Giocatori & Status */
+.turn-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.turn-badge.white {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.turn-badge.black {
+  background: var(--accent-gold);
+  color: #0f172a;
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 2px solid transparent;
+  transition: all 0.25s ease;
+  margin-bottom: 6px;
+}
+
+[data-theme="light"] .player-card {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.player-card.active-turn {
+  border-color: var(--accent-gold);
+  background: rgba(245, 158, 11, 0.12);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.player-avatar.white {
+  background: var(--white-piece-grad);
+  border: 2px solid var(--white-piece-border);
+  color: #1e293b;
+}
+
+.player-avatar.black {
+  background: var(--black-piece-grad);
+  border: 2px solid var(--black-piece-border);
+  color: #f8fafc;
+}
+
+.player-avatar.red {
+  background: var(--red-piece-grad);
+  border: 2px solid var(--red-piece-border);
+  color: #f8fafc;
+}
+
+.player-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.player-type {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.piece-counter {
+  text-align: right;
+}
+
+.piece-count-main {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent-gold);
+}
+
+.piece-count-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.match-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+
+.timer-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.turn-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--accent-gold);
+  color: #0f172a;
+}
+
+/* Regole rapide nella sidebar */
+.quick-rules-list {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  padding-left: 16px;
+}
+
+/* ==========================================================================
+   DAMIERA 8x8 (REQUISITO 2, 4)
+   ========================================================================== */
+/* La damiera si adatta all'altezza disponibile: dimensionata via min() per non uscire mai */
+.board-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.board-outer-frame {
+  position: relative;
+  /* dimensione massima: il minore tra 90% della larghezza colonna e ~72vh */
+  width: min(100%, 72vh);
+  height: min(100%, 72vh);
+  aspect-ratio: 1 / 1;
+  background: var(--board-border-outer);
+  border: 8px solid var(--board-frame);
+  border-radius: 14px;
+  box-shadow: var(--shadow-board);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.board-container {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  touch-action: manipulation;
+}
+
+/* Caselle */
+.square {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.square.light {
+  background-color: var(--board-light);
+}
+
+.square.dark {
+  background-color: var(--board-dark);
+}
+
+/* Evidenziazione Mossa Consentita (Cerchio azzurro luminoso) */
+.square.highlight-move::after {
+  content: "";
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background-color: var(--accent-blue);
+  box-shadow: 0 0 10px var(--accent-blue);
+  animation: pulseTarget 1.5s infinite;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Evidenziazione Cattura (Cornice rossa d'attacco) */
+.square.highlight-capture {
+  background-color: rgba(239, 68, 68, 0.45) !important;
+}
+
+.square.highlight-capture::after {
+  content: "";
+  position: absolute;
+  width: 86%;
+  height: 86%;
+  border-radius: 8px;
+  border: 3px dashed var(--accent-red);
+  box-shadow: inset 0 0 12px rgba(239, 68, 68, 0.6);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Evidenziazione Pezzo Selezionato */
+.square.highlight-selected {
+  background-color: rgba(245, 158, 11, 0.45) !important;
+}
+
+/* Evidenziazione Ultima Mossa Eseguita */
+.square.highlight-last-move {
+  box-shadow: inset 0 0 0 3px var(--highlight-last);
+}
+
+/* Pezzi con Effetto 3D Leggero */
+.piece {
+  position: relative;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.piece:hover {
+  transform: scale(1.08);
+}
+
+.piece.white {
+  background: var(--white-piece-grad);
+  border: 3px solid var(--white-piece-border);
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -3px 4px rgba(0, 0, 0, 0.25);
+}
+
+.piece.black {
+  background: var(--black-piece-grad);
+  border: 3px solid var(--black-piece-border);
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.25), inset 0 -3px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Variante Rosso */
+.piece.red {
+  background: var(--red-piece-grad);
+  border: 3px solid var(--red-piece-border);
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.4), inset 0 -3px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Indicatore Corona DAMA — senza animazione di default */
+.piece.king::before {
+  content: "👑";
+  font-size: 24px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  /* Nessuna animazione: evita il rimbalzo ad ogni ridisegno della board */
+}
+
+/* L'animazione scatta SOLO sulla pedina appena promossa in quell'istante */
+.piece.king.just-promoted::before {
+  animation: crownPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.piece.white.king::before { color: #d97706; }
+.piece.black.king::before { color: #f59e0b; }
+.piece.red.king::before { color: #fef08a; }
+
+/* Pezzo con OBBLIGO DI PRESA (Effetto pulsante) */
+.piece.must-capture {
+  animation: pulseCaptureAttention 1.2s infinite alternate;
+}
+
+/* Animazioni */
+@keyframes pulseTarget {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+@keyframes pulseCaptureAttention {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+  100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
+
+@keyframes crownPop {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  80% { transform: scale(1.3) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes floatCrown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Barra comandi compatta sotto la damiera */
+.controls-bar {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  justify-content: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--accent-gold);
+  color: #0f172a;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--accent-gold-hover);
+  transform: translateY(-2px);
+}
+
+.btn-primary-soft {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+.btn-primary-soft:hover {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.45);
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.btn-danger-soft {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
+.btn-danger-soft:hover {
+  background: var(--accent-red);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  justify-content: center;
+  padding: 12px;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-icon {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+  background: var(--accent-gold);
+  color: #0f172a;
+  transform: translateY(-2px);
+}
+
+/* La cronologia mosse si adatta all'altezza disponibile nel pannello */
+.moves-list {
+  flex: 1;
+  min-height: 60px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 12px;
+  font-family: monospace;
+  padding-right: 4px;
+}
+
+.moves-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.moves-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+.move-entry {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.move-entry:nth-child(even) {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.empty-moves-text {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 20px 0;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.ai-status-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   3. SCHERMATA REGOLE E TUTORIAL (REQUISITO 8)
+   ========================================================================== */
+#screen-rules {
+  padding: 20px;
+  align-items: center;
+}
+
+.rules-container {
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.rules-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+}
+
+.rules-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rule-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.rule-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.rule-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: var(--accent-gold);
+}
+
+.rule-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.rule-highlight-box {
+  background: rgba(245, 158, 11, 0.1);
+  border-left: 4px solid var(--accent-gold);
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin: 10px 0;
+  color: var(--text-primary);
+}
+
+.rule-alert-box {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+.rule-alert-box.alert-warning {
+  background: rgba(239, 68, 68, 0.12);
+  border-left: 4px solid var(--accent-red);
+  color: #fca5a5;
+}
+
+.rule-bullet-list, .rule-numbered-list {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  padding-left: 20px;
+}
+
+/* ==========================================================================
+   4. MODALI E IMPOSTAZIONI (REQUISITO 9)
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  padding: 16px;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  transform: scale(0.95);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.active .modal-card {
+  transform: scale(1);
+}
+
+.modal-header {
+  margin-bottom: 20px;
+}
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.modal-subtitle {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.modal-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.setting-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #334155;
+  transition: .3s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: var(--accent-gold);
+}
+
+input:checked + .slider:before {
+  transform: translateX(22px);
+}
+
+.form-select {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  max-width: 200px;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* Modale Fine Partita */
+.gameover-badge-icon {
+  font-size: 48px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.gameover-stats-box {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+/* Toast Notifiche */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.toast {
+  background: #1e293b;
+  color: #f8fafc;
+  padding: 10px 18px;
+  border-radius: 30px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-20px); }
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (REQUISITO 2: SMARTPHONE, TABLET, DESKTOP)
+   ========================================================================== */
+/* Desktop grandi */
+@media (min-width: 1025px) {
+  body {
+    min-height: 100vh;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .screen-view {
+    min-height: 100vh;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE ≤ 1024px: colonna unica, la damiera prima
+   ============================================================ */
+@media (max-width: 1024px) {
+  body {
+    overflow-y: auto;      /* su tablet/mobile lo scroll è ammesso */
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+  }
+
+  .screen-view {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .app-container {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+    padding: 10px 12px;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .side-panel {
+    height: auto;
+    overflow: visible;
+  }
+
+  .side-left { order: 1; }
+  .board-wrapper { order: 2; }
+  .side-right { order: 3; }
+
+  .desktop-only { display: none; }
+
+  .board-outer-frame {
+    width: min(94vw, 500px);
+    height: min(94vw, 500px);
+  }
+}
+
+@media (max-width: 600px) {
+  .game-header {
+    padding: 6px 10px;
+  }
+
+  .game-header-left {
+    gap: 8px;
+  }
+
+  .game-title-info h2 {
+    font-size: 15px;
+  }
+
+  .badge-fid {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+
+  .app-container {
+    padding: 6px 8px;
+    gap: 10px;
+  }
+
+  /* Status card giocatori super compatta su mobile */
+  .player-status-card {
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+
+  .player-card {
+    padding: 5px 8px;
+    margin-bottom: 4px;
+  }
+
+  .player-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .player-name {
+    font-size: 13px;
+  }
+
+  .player-type {
+    font-size: 10px;
+  }
+
+  .piece-count-main {
+    font-size: 16px;
+  }
+
+  .match-status-bar {
+    padding: 4px 8px;
+    margin-top: 4px;
+  }
+
+  .timer-box {
+    font-size: 12px;
+  }
+
+  .turn-pill {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  /* Su smartphone la damiera deve massimizzare la visibilità */
+  .board-outer-frame {
+    width: min(96vw, 420px);
+    height: min(96vw, 420px);
+    border-width: 4px;
+    border-radius: 8px;
+  }
+
+  .piece {
+    width: 86%;
+    height: 86%;
+  }
+
+  .piece.king::before {
+    font-size: 18px;
+  }
+
+  .controls-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    width: min(96vw, 420px);
+  }
+
+  .controls-bar .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .home-hero {
+    padding: 16px 8px;
+  }
+
+  .home-title {
+    font-size: 26px;
+  }
+
+  .home-subtitle {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .home-menu-buttons {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .btn-large {
+    padding: 12px 14px;
+  }
+
+  .home-sub-menu {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .form-select {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .modal-card {
+    padding: 16px;
+    width: 95%;
+  }
+}
