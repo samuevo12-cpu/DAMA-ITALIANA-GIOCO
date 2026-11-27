@@ -140,6 +140,31 @@ class SoundEffects {
     });
   }
 
+  playDefeat() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    // Note discendenti per sconfitta
+    const notes = [392.00, 349.23, 311.13, 261.63];
+    notes.forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.16);
+
+      gain.gain.setValueAtTime(0.25, this.ctx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + i * 0.16 + 0.25);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(this.ctx.currentTime + i * 0.16);
+      osc.stop(this.ctx.currentTime + i * 0.16 + 0.25);
+    });
+  }
+
   playInvalid() {
     if (this.muted) return;
     this.init();

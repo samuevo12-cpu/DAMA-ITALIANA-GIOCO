@@ -1177,12 +1177,16 @@ input:checked + .slider:before {
 /* Desktop grandi */
 @media (min-width: 1025px) {
   body {
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
   .screen-view {
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 }
 

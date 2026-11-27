@@ -488,7 +488,7 @@
       <p class="modal-subtitle">Inquadra questo codice con la fotocamera del tuo telefono per giocare!</p>
 
       <div style="margin: 16px auto; display: inline-block; background: #ffffff; padding: 14px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-        <img id="qr-code-img" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fqr.codes%2FaXUI4n" alt="QR Code per aprire la Dama su Smartphone" style="display: block; width: 220px; height: 220px;">
+        <img id="qr-code-img" src="qrcode.jpg" alt="QR Code per aprire la Dama su Smartphone" style="display: block; width: 220px; height: 220px;">
       </div>
 
       <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; margin: 10px 0; font-size: 13px;">
@@ -502,6 +502,20 @@
 
       <div class="modal-buttons" style="justify-content: center;">
         <button id="btn-close-qr-modal" class="btn btn-primary">Ho capito / Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. MODALE RICHIESTA RIAVVIO / NUOVA PARTITA ONLINE -->
+  <div class="modal-overlay" id="modal-restart-request">
+    <div class="modal-card" style="text-align: center;">
+      <div class="modal-header">
+        <h2 class="modal-title">🔄 Nuova Partita</h2>
+        <p class="modal-subtitle" id="restart-request-message">L'avversario vuole riavviare la partita o iniziarne una nuova. Accetti?</p>
+      </div>
+      <div class="modal-buttons" style="justify-content: center; gap: 12px;">
+        <button id="btn-accept-restart" class="btn btn-primary">✅ Accetta</button>
+        <button id="btn-decline-restart" class="btn btn-secondary">❌ Rifiuta</button>
       </div>
     </div>
   </div>

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Controller Principale Dama Italiana
  * Gestisce l'interfaccia utente, le viste (Homepage, Gioco, Regole),
  * il ciclo di gioco, le animazioni, il timer, i suoni e il salvataggio in LocalStorage.
@@ -77,6 +77,7 @@ class DraughtsApp {
     this.modalPauseEl = document.getElementById('modal-pause');
     this.modalOnlineEl = document.getElementById('modal-online');
     this.modalQrEl = document.getElementById('modal-qr');
+    this.modalRestartRequestEl = document.getElementById('modal-restart-request');
     this.gameoverTitleEl = document.getElementById('gameover-title');
     this.gameoverMessageEl = document.getElementById('gameover-message');
     this.gameoverIconEl = document.getElementById('gameover-icon');
@@ -201,16 +202,21 @@ class DraughtsApp {
     document.getElementById('btn-undo').addEventListener('click', () => this.handleUndo());
     document.getElementById('btn-restart').addEventListener('click', () => {
       if (this.mode === 'online') {
-        if (confirm("Vuoi richiedere la rivincita all'avversario?")) {
-          this.online.sendRestartRequest();
-          this.showToast("Richiesta di rivincita inviata...");
-        }
+        this.online.sendRestartRequest();
+        this.showToast("Richiesta di riavvio inviata all'avversario...");
       } else {
         this.restartGame();
       }
     });
     document.getElementById('btn-abandon').addEventListener('click', () => this.handleAbandon());
-    document.getElementById('btn-new-game').addEventListener('click', () => this.openSettings());
+    document.getElementById('btn-new-game').addEventListener('click', () => {
+      if (this.mode === 'online') {
+        this.online.sendRestartRequest();
+        this.showToast("Richiesta di nuova partita inviata all'avversario...");
+      } else {
+        this.openSettings();
+      }
+    });
 
     // 5. Modale Impostazioni
     document.getElementById('btn-save-settings').addEventListener('click', () => this.saveSettings());
@@ -221,7 +227,12 @@ class DraughtsApp {
     // 6. Modale Fine Partita
     document.getElementById('btn-gameover-rematch').addEventListener('click', () => {
       this.modalGameoverEl.classList.remove('active');
-      this.restartGame();
+      if (this.mode === 'online') {
+        this.online.sendRestartRequest();
+        this.showToast("Richiesta di rivincita inviata all'avversario...");
+      } else {
+        this.restartGame();
+      }
     });
     document.getElementById('btn-gameover-review').addEventListener('click', () => {
       this.modalGameoverEl.classList.remove('active');
@@ -229,6 +240,19 @@ class DraughtsApp {
     document.getElementById('btn-gameover-home').addEventListener('click', () => {
       this.modalGameoverEl.classList.remove('active');
       this.switchView('home');
+    });
+
+    // 8. Modale Richiesta Riavvio / Nuova Partita Online
+    document.getElementById('btn-accept-restart').addEventListener('click', () => {
+      this.modalRestartRequestEl.classList.remove('active');
+      this.online.sendRestartConfirm();
+      this.restartGame();
+      this.showToast("Partita riavviata!");
+    });
+    document.getElementById('btn-decline-restart').addEventListener('click', () => {
+      this.modalRestartRequestEl.classList.remove('active');
+      this.online.sendRestartDecline();
+      this.showToast("Richiesta rifiutata.");
     });
 
     // 7. Modale Pausa
@@ -302,8 +326,13 @@ class DraughtsApp {
     localStorage.setItem('dama_show_moves', this.showMovesEnabled);
 
     this.modalSettingsEl.classList.remove('active');
-    // Avvia sempre una nuova partita dopo aver salvato le impostazioni
-    this.restartGame();
+    if (this.mode === 'online') {
+      this.online.sendRestartRequest();
+      this.showToast("Richiesta di nuova partita inviata all'avversario...");
+    } else {
+      // Avvia sempre una nuova partita dopo aver salvato le impostazioni
+      this.restartGame();
+    }
   }
 
   togglePause() {
@@ -709,20 +738,42 @@ class DraughtsApp {
     `;
 
     if (this.game.state === 'white_won') {
-      sounds.playVictory();
-      this.gameoverIconEl.textContent = "🏆";
-      this.gameoverTitleEl.textContent = "VITTORIA DEL BIANCO!";
-      this.gameoverMessageEl.textContent = this.mode === 'pve'
-        ? "Congratulazioni, hai sconfitto il computer!"
-        : "Il Giocatore 1 (Bianco) ha trionfato sulla damiera!";
+      const isOnlineLoss = this.mode === 'online' && this.online.myColor !== COLOR_WHITE;
+      if (isOnlineLoss) {
+        sounds.playDefeat();
+        this.gameoverIconEl.textContent = "😔";
+        this.gameoverTitleEl.textContent = "HAI PERSO! (VITTORIA DEL BIANCO)";
+        this.gameoverMessageEl.textContent = "L'avversario (Bianco) ha vinto questa partita.";
+      } else {
+        sounds.playVictory();
+        this.gameoverIconEl.textContent = "🏆";
+        this.gameoverTitleEl.textContent = "VITTORIA DEL BIANCO!";
+        this.gameoverMessageEl.textContent = this.mode === 'pve'
+          ? "Congratulazioni, hai sconfitto il computer!"
+          : (this.mode === 'online'
+            ? "Congratulazioni, hai vinto la partita online!"
+            : "Il Giocatore 1 (Bianco) ha trionfato sulla damiera!");
+      }
       this.modalGameoverEl.classList.add('active');
     } else if (this.game.state === 'black_won') {
-      sounds.playVictory();
-      this.gameoverIconEl.textContent = this.mode === 'pve' ? "🤖" : "🏆";
-      this.gameoverTitleEl.textContent = `VITTORIA DEL ${color2Name}!`;
-      this.gameoverMessageEl.textContent = this.mode === 'pve'
-        ? "Il computer ha vinto questa partita. Ritenta con una nuova strategia!"
-        : `Il Giocatore 2 (${color2Name}) ha trionfato sulla damiera!`;
+      const isLoss = this.mode === 'pve' || (this.mode === 'online' && this.online.myColor !== COLOR_BLACK);
+      if (isLoss) {
+        sounds.playDefeat();
+        this.gameoverIconEl.textContent = this.mode === 'pve' ? "🤖" : "😔";
+        this.gameoverTitleEl.textContent = this.mode === 'pve'
+          ? `VITTORIA DEL ${color2Name}!`
+          : `HAI PERSO! (VITTORIA DEL ${color2Name})`;
+        this.gameoverMessageEl.textContent = this.mode === 'pve'
+          ? "Il computer ha vinto questa partita. Ritenta con una nuova strategia!"
+          : `L'avversario (${color2Name}) ha vinto questa partita.`;
+      } else {
+        sounds.playVictory();
+        this.gameoverIconEl.textContent = "🏆";
+        this.gameoverTitleEl.textContent = `VITTORIA DEL ${color2Name}!`;
+        this.gameoverMessageEl.textContent = this.mode === 'online'
+          ? "Congratulazioni, hai vinto la partita online!"
+          : `Il Giocatore 2 (${color2Name}) ha trionfato sulla damiera!`;
+      }
       this.modalGameoverEl.classList.add('active');
     } else if (this.game.state === 'draw') {
       this.gameoverIconEl.textContent = "🤝";
@@ -811,16 +862,21 @@ class DraughtsApp {
   }
 
   onOnlineRestartRequested() {
-    if (confirm("L'avversario ha richiesto la rivincita. Accetti?")) {
-      this.online.sendRestartConfirm();
-      this.restartGame();
-      this.showToast("Partita riavviata!");
-    }
+    document.getElementById('modal-restart-request').classList.add('active');
   }
 
   onOnlineRestartConfirmed() {
+    this.modalGameoverEl.classList.remove('active');
     this.restartGame();
-    this.showToast("L'avversario ha accettato la rivincita! Buona partita.");
+    this.showToast("L'avversario ha accettato! Buona partita.");
+  }
+
+  onOnlineRestartDeclined() {
+    this.showToast("L'avversario ha rifiutato la richiesta.");
+  }
+
+  onOnlineRestartDeclined() {
+    this.showToast("L'avversario ha rifiutato la richiesta.");
   }
 
   showToast(message) {

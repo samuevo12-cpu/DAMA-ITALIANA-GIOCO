@@ -139,6 +139,18 @@ class DraughtsOnline {
     });
   }
 
+  sendRestartDecline() {
+    this.send({
+      type: 'restart_decline'
+    });
+  }
+
+  sendRestartDecline() {
+    this.send({
+      type: 'restart_decline'
+    });
+  }
+
   sendAbandon() {
     this.send({
       type: 'abandon'
@@ -167,6 +179,14 @@ class DraughtsOnline {
 
       case 'restart_confirm':
         this.app.onOnlineRestartConfirmed();
+        break;
+
+      case 'restart_decline':
+        this.app.onOnlineRestartDeclined();
+        break;
+
+      case 'restart_decline':
+        this.app.onOnlineRestartDeclined();
         break;
 
       default:
